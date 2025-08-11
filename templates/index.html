@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Developer Utility</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- highlight.js theme -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<style>
+body { background-color: #f8f9fa; }
+.sidebar { min-height: 100vh; background-color: #343a40; padding-top: 20px; }
+.sidebar a { color: #fff; text-decoration: none; display: block; padding: 10px 15px; border-radius: 4px; margin: 5px 0; }
+.sidebar a:hover { background-color: #495057; }
+.header { background-color: #212529; color: #fff; padding: 15px; text-align: center; font-size: 1.4rem; font-weight: bold; }
+textarea { font-family: monospace; resize: vertical; }
+
+/* Output container */
+.output-wrap { 
+    display:flex; 
+    border:1px solid #ddd; 
+    border-radius:6px; 
+    background:#fff; 
+    overflow:hidden; 
+}
+
+/* Gutter (line numbers) */
+.gutter { 
+    width:58px; 
+    background:#f4f4f4; 
+    color:#888; 
+    padding:8px 6px; 
+    text-align:right; 
+    font-family: monospace; 
+    overflow:auto; 
+    border-right: 1px solid #ddd;
+}
+.gutter div { 
+    line-height:1.6; 
+    padding-right:6px; 
+}
+
+/* Code block area */
+pre.code-pre { 
+    margin:0; 
+    padding:8px 12px; 
+    overflow:auto; 
+    flex:1; 
+    background: #fff; 
+}
+pre code { 
+    white-space: pre; 
+    display: block; 
+    font-family: monospace; 
+    font-size: 0.95rem; 
+}
+
+/* === Language-Specific Backgrounds === */
+.hljs.language-json { background-color: #fefaf6 !important; }
+.hljs.language-xml { background-color: #f8faff !important; }
+.hljs.language-yaml { background-color: #f9fff8 !important; }
+.hljs.language-ini { background-color: #fffdf8 !important; }
+
+/* === JSON Styling === */
+.hljs.language-json .hljs-attr {
+    color: #d35400; /* keys */
+    font-weight: bold;
+}
+.hljs.language-json .hljs-string {
+    color: #27ae60; /* string values */
+}
+.hljs.language-json .hljs-number {
+    color: #2980b9; /* numbers */
+}
+.hljs.language-json .hljs-literal {
+    color: #8e44ad; /* true/false/null */
+}
+
+/* === XML Styling === */
+.hljs.language-xml .hljs-tag {
+    color: #2980b9;
+    font-weight: bold;
+}
+.hljs.language-xml .hljs-name {
+    color: #d35400; /* element name */
+}
+.hljs.language-xml .hljs-attr {
+    color: #8e44ad; /* attribute name */
+}
+.hljs.language-xml .hljs-string {
+    color: #27ae60; /* attribute value */
+}
+
+/* === YAML Styling === */
+.hljs.language-yaml .hljs-attr {
+    color: #d35400; /* keys */
+    font-weight: bold;
+}
+.hljs.language-yaml .hljs-string {
+    color: #27ae60;
+}
+.hljs.language-yaml .hljs-number {
+    color: #2980b9;
+}
+
+/* === Properties Styling === */
+.hljs.language-ini .hljs-attr {
+    color: #d35400;
+    font-weight: bold;
+}
+.hljs.language-ini .hljs-string {
+    color: #27ae60;
+}
+
+/* Optional: slight border for highlighted code */
+.hljs {
+    border-radius: 0;
+    padding: 8px;
+}
+
+/* Buttons and labels */
+.btn-group { gap: 8px; }
+.lang-badge { margin-left:8px; font-size:0.85rem; color:#555; }
+
+/* Responsive */
+@media (max-width: 767px) {
+    .sidebar { display:none; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="header">Developer Utility Tool</div>
+
+<div class="container-fluid">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-1 col-md-2 sidebar">
+      <h5 class="text-white px-1">XML</h5>
+      <a href="#" data-action="xml-to-json">XML to JSON</a>
+      <a href="#" data-action="xml-formatter">Formatter</a>
+      <a href="#" data-action="xml-minifier">Minifier</a>
+      <a href="#" data-action="xml-to-text">XML to Text</a>
+
+      <h5 class="text-white px-1 mt-1">JSON</h5>
+      <a href="#" data-action="json-to-xml">JSON to XML</a>
+      <a href="#" data-action="json-formatter">Formatter</a>
+      <a href="#" data-action="json-minifier">Minifier</a>
+      <a href="#" data-action="json-to-text">JSON to Text</a>
+
+      <h5 class="text-white px-1 mt-1">Other</h5>
+      <a href="#" data-action="properties-to-yaml">Properties to YAML</a>
+      <h5 class="text-white px-1 mt-1">Text</h5>        
+    <a href="#" data-action="grammar-fix">Correct Spelling Fix</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col-9 col-md-10 p-4">
+      <div class="mb-3 d-flex justify-content-between align-items-center">
+        <div>
+          <label for="inputBox" class="form-label mb-0">Input</label>
+          <span id="modeLabel" class="lang-badge text-muted">plaintext</span>
+        </div>
+        <div class="btn-group">
+          <button id="convertBtn" class="btn btn-primary">Convert</button>
+          <button id="copyBtn" class="btn btn-secondary" disabled>Copy Output</button>
+          <button id="clearBtn" class="btn btn-outline-secondary">Clear</button>
+        </div>
+      </div>
+
+      <textarea id="inputBox" class="form-control mb-3" rows="10" placeholder="Enter your content here..."></textarea>
+
+      <div class="mb-2">
+        <label class="form-label mb-1">Output</label>
+        <div class="output-wrap">
+          <div id="gutter" class="gutter" aria-hidden="true"></div>
+          <pre id="codePre" class="code-pre"><code id="codeBlock" class="hljs"></code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- highlight.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<!-- optional language packs if needed -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/ini.min.js"></script>
+
+<script>
+/* Keep existing menu actions intact and unchanged. This UI only changes how results are displayed.
+   Behavior:
+   - currentAction maps directly to your Flask endpoints (no change on server required).
+   - copy button copies raw text (without line numbers).
+*/
+
+let currentAction = "";
+const inputBox = document.getElementById('inputBox');
+const codeBlock = document.getElementById('codeBlock');
+const codePre = document.getElementById('codePre');
+const gutter = document.getElementById('gutter');
+const copyBtn = document.getElementById('copyBtn');
+const convertBtn = document.getElementById('convertBtn');
+const clearBtn = document.getElementById('clearBtn');
+const modeLabel = document.getElementById('modeLabel');
+
+// Sidebar links
+document.querySelectorAll(".sidebar a").forEach(link => {
+  link.addEventListener("click", function(e) {
+    e.preventDefault();
+    // preserve old behavior: sets currentAction and clear input/output
+    currentAction = this.getAttribute("data-action");
+    inputBox.value = "";
+    setOutput("", "plaintext");
+    updateModeLabel(currentAction);
+  });
+});
+
+// Update mode label based on action (for user)
+function updateModeLabel(action) {
+  let lang = "plaintext";
+  if (!action) { modeLabel.textContent = lang; return; }
+  if (action.includes("json")) lang = "json";
+  else if (action.includes("xml")) lang = "xml";
+  else if (action.includes("properties")) lang = "properties";
+  else if (action.includes("yaml") || action.includes("yml")) lang = "yaml";
+  modeLabel.textContent = lang;
+}
+
+// Convert button click
+convertBtn.addEventListener("click", function() {
+    if (!currentAction) {
+        alert("Please select a function from the left menu.");
+        return;
+    }
+
+    const input = inputBox.value;
+    const url = "/" + currentAction;
+    let headers = {};
+    let body = input;
+
+    // First handle json-to-xml so it doesn't get caught by "xml" check
+    if (currentAction === "json-to-xml") {
+        try {
+            JSON.parse(input); // validate JSON
+            headers["Content-Type"] = "application/json";
+            body = input;
+        } catch (e) {
+            alert("Invalid JSON format!");
+            return;
+        }
+    }
+    // Handle XML-related, properties, JSON formatter/minifier/text
+    else if (
+        currentAction.includes("xml") ||
+        currentAction.includes("properties") ||
+        currentAction === "json-formatter" ||
+        currentAction === "json-minifier" ||
+        currentAction === "json-to-text" ||
+        currentAction === "grammar-fix"
+    ) {
+        headers["Content-Type"] = "text/plain";
+        body = input;
+    }
+    // Fallback for other endpoints
+    else {
+        headers["Content-Type"] = "text/plain";
+        body = input;
+    }
+
+    convertBtn.disabled = true;
+    convertBtn.textContent = "Converting...";
+
+    fetch(url, { method: "POST", headers, body })
+        .then(res => res.text())
+        .then(data => {
+            let lang = "plaintext";
+            if (currentAction.includes("json")) lang = "json";
+            else if (currentAction.includes("xml")) lang = "xml";
+            else if (currentAction.includes("properties")) lang = "ini";
+            else if (currentAction.includes("yaml") || currentAction.includes("yml")) lang = "yaml";
+
+            setOutput(data, lang);
+        })
+        .catch(err => {
+            setOutput("Error: " + err, "plaintext");
+        })
+        .finally(() => {
+            convertBtn.disabled = false;
+            convertBtn.textContent = "Convert";
+        });
+});
+
+
+// Copy button copies raw content (no line numbers)
+copyBtn.addEventListener("click", function() {
+  const textToCopy = codeBlock.innerText || "";
+  if (!textToCopy) return;
+  navigator.clipboard.writeText(textToCopy).then(() => {
+    // temporary small feedback
+    copyBtn.textContent = "Copied!";
+    copyBtn.disabled = true;
+    setTimeout(() => {
+      copyBtn.textContent = "Copy Output";
+      // re-enable only if there is content
+      copyBtn.disabled = (codeBlock.innerText.trim() === "");
+    }, 1000);
+  });
+});
+
+// Clear button
+clearBtn.addEventListener("click", function() {
+  inputBox.value = "";
+  setOutput("", "plaintext");
+});
+
+// Render output into code block, add gutters (line numbers) and highlight
+function setOutput(text, lang) {
+  // clear previous gutter scroll handler
+  codePre.onscroll = null;
+
+  // set code text
+  codeBlock.className = ''; // remove previous language classes
+  // set language class in format highlight.js expects: language-*
+  if (lang === "json") codeBlock.classList.add('language-json');
+  else if (lang === "xml") codeBlock.classList.add('language-xml');
+  else if (lang === "yaml") codeBlock.classList.add('language-yaml');
+  else if (lang === "ini" || lang === "properties") codeBlock.classList.add('language-ini');
+  else codeBlock.classList.add('plaintext');
+
+  // set raw text (safe) then highlight
+  codeBlock.textContent = text;
+  try {
+    hljs.highlightElement(codeBlock);
+  } catch (e) {
+    // fallback: do nothing if highlight fails
+  }
+
+  // build gutter
+  const lines = text.split('\n');
+  if (text === "") {
+    gutter.innerHTML = "";
+    codePre.scrollTop = 0;
+    codeBlock.innerHTML = ""; // clear highlighted html
+    copyBtn.disabled = true;
+    return;
+  }
+
+  const gutterHTML = lines.map((_, idx) => `<div>${idx + 1}</div>`).join("");
+  gutter.innerHTML = gutterHTML;
+
+  // sync scrolling: when codePre scrolls, gutter scrolls
+  codePre.onscroll = function() {
+    gutter.scrollTop = codePre.scrollTop;
+  };
+
+  // enable copy button (copy codeBlock.innerText)
+  copyBtn.disabled = false;
+}
+
+// initialize label
+updateModeLabel("");
+
+</script>
+</body>
+</html>
